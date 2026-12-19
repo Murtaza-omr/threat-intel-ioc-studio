@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو استخبارات التهديدات ومؤشرات الاختراق | Threat Intel IOC Studio — المبرمج مرتضى</title>
+<meta name="description" content="Extract, refang, score, resolve and export real Indicators of Compromise (IOCs) locally in your browser. By Programmer Mortada / المبرمج مرتضى.">
+<style>
+:root{--bg:#070b16;--bg2:#0b1224;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(148,197,255,.18);--txt:#eef4ff;--mut:#9db2d6;--acc:#22d3ee;--acc2:#a78bfa;--red:#ff3b57;--amber:#fbbf24;--green:#34d399;--pink:#f472b6;--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,rgba(34,211,238,.18),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(167,139,250,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;overflow-x:hidden}
+a{color:var(--acc)}button,input,select,textarea{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 110px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 20px;background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(167,139,250,.10));border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;inset:auto -60px -90px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,59,87,.28),transparent 65%);animation:pulseGlow 4s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+.brand{display:flex;gap:14px;align-items:center;z-index:1}
+.shield{width:62px;height:62px;flex:0 0 auto;filter:drop-shadow(0 8px 18px rgba(34,211,238,.35))}
+.shield .ring{transform-origin:32px 32px;animation:spin 14s linear infinite}
+.shield .sweep{transform-origin:32px 32px;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:5px;font-size:14.5px;max-width:760px;line-height:1.7}
+.credit{font-weight:800;color:#fff}.credit span{color:var(--acc)}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap;z-index:1}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:10px 15px;border-radius:13px;cursor:pointer;font-weight:700;transition:transform .18s,background .18s,border-color .18s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.13)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(124,58,237,.35)}
+.btn.danger:hover{background:rgba(255,59,87,.16);border-color:rgba(255,59,87,.6)}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;gap:16px;margin-top:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+[dir=ltr] .kpi::before{inset:0 0 0 auto}
+.kpi .ic{font-size:21px;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.kpi .num{font-size:32px;font-weight:900;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .lbl{color:var(--mut);font-size:13px;font-weight:700}
+.kpi .hint{color:var(--mut);font-size:12px;margin-top:3px}
+h2{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:9px}
+h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(34,211,238,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.note{color:var(--mut);font-size:13.5px;line-height:1.75}
+.cols{grid-template-columns:1.15fr .85fr}
+.cols2{grid-template-columns:1fr 1fr}
+textarea,input[type=text],input[type=search],select{width:100%;background:rgba(3,7,18,.55);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:11px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+textarea{min-height:190px;resize:vertical;line-height:1.65;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;direction:ltr;text-align:left}
+textarea:focus,input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.row>*{flex:0 1 auto}.row .grow{flex:1 1 160px}
+label.chk{display:inline-flex;gap:7px;align-items:center;color:var(--mut);font-size:13.5px;font-weight:700;cursor:pointer}
+.bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+.bar-track{height:14px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.donut-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;transition:background .6s;flex:0 0 auto}
+.donut-in{width:92px;height:92px;border-radius:50%;background:#0c1429;display:grid;place-items:center;text-align:center;font-weight:900;font-size:20px;line-height:1.2}
+.legend{font-size:13.5px;color:var(--mut);line-height:2}
+.legend b{color:var(--txt)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 9px;border-bottom:1px solid rgba(148,197,255,.11);text-align:start;vertical-align:top}
+th{color:var(--mut);font-size:12.5px;letter-spacing:.02em;position:sticky;top:0;background:#0d162e;z-index:2}
+.tbl-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:14px}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;word-break:break-all}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.06);white-space:nowrap}
+.pill.mal{color:#ffb3c0;border-color:rgba(255,59,87,.55);background:rgba(255,59,87,.13)}
+.pill.sus{color:#fde68a;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.11)}
+.pill.ben{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.11)}
+.riskbar{width:86px;height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:5px}
+.riskbar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.reasons{color:var(--mut);font-size:12px;line-height:1.6;max-width:300px}
+select.verdict{width:auto;padding:6px 9px;font-size:12.5px;border-radius:9px}
+.empty{padding:34px 16px;text-align:center;color:var(--mut);line-height:1.9}
+.empty .big{font-size:42px;display:block;animation:bob 3s ease-in-out infinite}
+.log{max-height:210px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}
+.log b{color:var(--txt)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.step{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13.5px;line-height:1.75;color:var(--mut)}
+.step b{color:var(--txt);display:block;margin-bottom:3px}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06121f;font-weight:900;margin-bottom:8px;animation:bob 3.4s ease-in-out infinite}
+footer{margin-top:18px;text-align:center;color:var(--mut);font-size:13.5px;line-height:2;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+footer a{font-weight:800;text-decoration:none}footer a:hover{text-decoration:underline}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#ff8fa3,#ff3b57 55%,#c9184a);box-shadow:0 14px 34px rgba(255,59,87,.45),inset 0 -8px 16px rgba(0,0,0,.25);z-index:60;transition:transform .2s;animation:sabFloat 3.6s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.94)}
+@keyframes sabFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:16px}.eye.r{inset-inline-end:16px}
+.pupil{position:absolute;width:7px;height:7px;border-radius:50%;background:#1b1030;top:4.5px;left:3px;transition:transform .08s linear}
+#sabPanel{visibility:hidden;position:fixed;bottom:98px;inset-inline-end:20px;width:min(390px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 130px));display:flex;flex-direction:column;background:rgba(10,16,34,.97);border:1px solid rgba(255,59,87,.4);border-radius:22px;box-shadow:var(--shadow);z-index:61;opacity:0;pointer-events:none;transform:translateY(16px) scale(.97);transition:opacity .25s,transform .25s;overflow:hidden}
+#sabPanel.open{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+.sab-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,59,87,.25),rgba(167,139,250,.18));border-bottom:1px solid var(--line)}
+.sab-ball-sm{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8fa3,#ff3b57 55%,#c9184a);position:relative;flex:0 0 auto}
+.sab-ball-sm::before,.sab-ball-sm::after{content:"";position:absolute;top:13px;width:6px;height:6px;border-radius:50%;background:#1b1030;box-shadow:inset 0 0 0 2px #fff}
+.sab-ball-sm::before{left:8px}.sab-ball-sm::after{right:8px}
+#sabMsgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75}
+.msg{padding:10px 13px;border-radius:15px;max-width:88%;white-space:pre-wrap;word-break:break-word;animation:rise .3s ease both}
+.msg.bot{background:rgba(255,255,255,.07);border:1px solid var(--line);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff;align-self:flex-end;border-start-end-radius:4px}
+.msg.think{color:var(--mut)}
+.think i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:0 2px;animation:blink 1s infinite}
+.think i:nth-child(2){animation-delay:.18s}.think i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.quick button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);border-radius:99px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-weight:700;transition:transform .15s,background .15s}
+.quick button:hover{background:rgba(255,59,87,.16);transform:translateY(-1px)}
+.sab-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sab-input input{flex:1}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.cols,.cols2{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.kpi .num{font-size:25px}th:nth-child(5),td:nth-child(5){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="shield" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="ring" cx="32" cy="32" r="29" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="7 6" opacity=".8"/>
+      <path d="M32 8 L50 15 V30 C50 43 42 51 32 56 C22 51 14 43 14 30 V15 Z" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="2.4"/>
+      <g class="sweep"><path d="M32 32 L32 17 A15 15 0 0 1 43 25 Z" fill="rgba(167,139,250,.45)"/></g>
+      <circle cx="32" cy="32" r="4" fill="#ff3b57"/>
+      <circle cx="24" cy="24" r="2.4" fill="#fbbf24"/><circle cx="41" cy="39" r="2.4" fill="#34d399"/>
+    </svg>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <div class="sub" data-i18n="subtitle"></div>
+      <div class="sub credit"><span data-i18n="by"></span> <span>المبرمج مرتضى / Programmer Mortada</span> · <span data-i18n="field"></span></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="langBtn" type="button">🌐 English</button>
+    <button class="btn" id="sampleBtn" type="button" data-i18n="sample"></button>
+    <button class="btn danger" id="clearBtn" type="button" data-i18n="clear"></button>
+  </div>
+</header>
+
+<!-- Dashboard -->
+<section class="grid kpis" id="kpis" aria-live="polite"></section>
+
+<section class="grid cols">
+  <div class="card">
+    <h2><span class="dot"></span><span data-i18n="inputTitle"></span></h2>
+    <p class="note" data-i18n="inputNote"></p>
+    <textarea id="input" spellcheck="false" placeholder="hxxps://evil[.]example[.]com/login  185.220.101.4  CVE-2024-3094  d41d8cd98f00b204e9800998ecf8427e"></textarea>
+    <div class="row">
+      <button class="btn primary" id="extractBtn" type="button" data-i18n="extract"></button>
+      <label class="btn" for="fileIn" tabindex="0" role="button" id="fileLabel" data-i18n="upload"></label>
+      <input type="file" id="fileIn" accept=".txt,.log,.csv,.json,.md,.eml" hidden>
+      <label class="chk"><input type="checkbox" id="appendChk"> <span data-i18n="append"></span></label>
+      <label class="chk"><input type="checkbox" id="defangChk" checked> <span data-i18n="defangView"></span></label>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b data-i18n="s1t"></b><span data-i18n="s1"></span></div>
+      <div class="step"><span class="n">2</span><b data-i18n="s2t"></b><span data-i18n="s2"></span></div>
+      <div class="step"><span class="n">3</span><b data-i18n="s3t"></b><span data-i18n="s3"></span></div>
+      <div class="step"><span class="n">4</span><b data-i18n="s4t"></b><span data-i18n="s4"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="dot"></span><span data-i18n="chartsTitle"></span></h2>
+    <div id="typeBars"></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <div class="donut-wrap">
+      <div class="donut" id="donut"><div class="donut-in" id="donutIn">0</div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <div class="note" id="riskNote"></div>
+    <div id="riskBars"></div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2><span class="dot"></span><span data-i18n="listTitle"></span></h2>
+  <p class="note" data-i18n="listNote"></p>
+  <div class="row">
+    <input type="search" id="search" class="grow" dir="auto" aria-label="Search / بحث" data-i18n-ph="searchPh">
+    <select id="typeFilter" style="width:auto" aria-label="Type filter / فلتر النوع"></select>
+    <select id="verdictFilter" style="width:auto" aria-label="Verdict filter / فلتر الحكم"></select>
+    <select id="sortSel" style="width:auto" aria-label="Sort / ترتيب">
+      <option value="risk" data-i18n="sortRisk"></option>
+      <option value="count" data-i18n="sortCount"></option>
+      <option value="value" data-i18n="sortValue"></option>
+    </select>
+    <button class="btn small" id="dnsBtn" type="button" data-i18n="dnsBtn"></button>
+  </div>
+  <div class="row" id="exportRow">
+    <button class="btn small" data-exp="csv" type="button">⬇ CSV</button>
+    <button class="btn small" data-exp="json" type="button">⬇ JSON</button>
+    <button class="btn small" data-exp="stix" type="button">⬇ STIX 2.1</button>
+    <button class="btn small" data-exp="defanged" type="button" data-i18n="expDefanged"></button>
+    <button class="btn small" data-exp="blocklist" type="button" data-i18n="expBlock"></button>
+    <button class="btn small" id="copyBtn" type="button" data-i18n="copySummary"></button>
+  </div>
+  <div class="tbl-wrap" style="margin-top:13px">
+    <table>
+      <thead><tr>
+        <th data-i18n="thType"></th><th data-i18n="thValue"></th><th data-i18n="thCount"></th>
+        <th data-i18n="thRisk"></th><th data-i18n="thWhy"></th><th data-i18n="thDns"></th><th data-i18n="thVerdict"></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty"><span class="big">🛡️</span><span data-i18n="empty"></span></div>
+  </div>
+</section>
+
+<section class="grid cols2">
+  <div class="card">
+    <h2><span class="dot"></span><span data-i18n="honestTitle"></span></h2>
+    <p class="note" data-i18n="honest"></p>
+  </div>
+  <div class="card">
+    <h2><span class="dot"></span><span data-i18n="logTitle"></span></h2>
+    <div class="log" id="log"></div>
+  </div>
+</section>
+
+<footer>
+  <div><b>المبرمج مرتضى / Programmer Mortada</b> — <span data-i18n="footerNote"></span></div>
+  <div>📷 Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a>
+  · 📞 <a href="tel:+17633422732"><bdi dir="ltr">+17633422732</bdi></a> · 📞 <a href="tel:+447576061496"><bdi dir="ltr">+447576061496</bdi></a></div>
+  <div><a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-i18n="platform"></a></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="sab-head"><div class="sab-ball-sm"></div><div><b>صابونة AI</b><div class="note" style="font-size:12px" data-i18n="sabSub"></div></div>
+  <button class="btn small" id="sabClose" type="button" aria-label="Close / إغلاق" style="margin-inline-start:auto">✕</button></div>
+  <div id="sabMsgs" role="log" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <div class="sab-input"><input type="text" id="sabText" dir="auto" aria-label="Sabouna AI" data-i18n-ph="sabPh"><button class="btn primary small" id="sabSend" type="button" data-i18n="send"></button></div>
+</div>
+
+<script>
+"use strict";
+/*PURE_START*/
+const RISKY_TLDS=new Set(["zip","mov","top","xyz","click","link","loan","work","party","gq","tk","ml","cf","ga","icu","buzz","rest","fit","surf","cam","monster","quest","best","live","online","site","fun","space","pw","cc","su","ru"]);
+const FILE_TLDS=new Set(["txt","html","htm","js","css","json","png","jpg","jpeg","gif","svg","pdf","exe","bin","dat","tmp","ini","cfg","dll","py","md","csv","log","xml","php","asp","aspx","jsp","sh","bat","ps1","doc","docx","xls","xlsx","mp4","mp3","ico","woff","ttf"]);
+const DISPOSABLE=new Set(["mailinator.com","tempmail.com","10minutemail.com","guerrillamail.com","yopmail.com","throwaway.email","getnada.com","sharklasers.com"]);
+function refang(s){let out=String(s||"")
+ .replace(/hxxps/gi,"https").replace(/hxxp/gi,"http").replace(/fxp/gi,"ftp")
+ .replace(/\[\s*:\s*\/\/\s*\]/g,"://").replace(/\(\s*:\s*\/\/\s*\)/g,"://")
+ .replace(/\s*\[\s*\.\s*\]\s*/g,".").replace(/\s*\(\s*\.\s*\)\s*/g,".").replace(/\s*\{\s*\.\s*\}\s*/g,".")
+ .replace(/\s*\[\s*@\s*\]\s*/g,"@").replace(/\s*\(\s*@\s*\)\s*/g,"@")
+ .replace(/\s*\[\s*at\s*\]\s*/gi,"@").replace(/\s*\(\s*at\s*\)\s*/gi,"@")
+ .replace(/\s*\[\s*dot\s*\]\s*/gi,".").replace(/\s*\(\s*dot\s*\)\s*/gi,".");
+ const STOP=new Set(["look","meet","see","go","goes","found","hosted","available","pointing","resolves","resolve","visit","check","at","the","a","an","is","are","was","on","in","to","from","via","using","use"]);
+ out=out.replace(/\b([a-z0-9._%+-]{1,64})\s+at\s+([a-z0-9-]{1,63}(?:\s+dot\s+[a-z0-9-]{1,63}){1,10})/gi,(m,l,d)=>STOP.has(l.toLowerCase())?m:l+"@"+d.replace(/\s+dot\s+/gi,"."));
+ out=out.replace(/\b([a-z0-9._%+-]{1,64})\s+at\s+((?:[a-z0-9-]{1,63}\.){1,10}[a-z]{2,24})\b/gi,(m,l,d)=>STOP.has(l.toLowerCase())?m:l+"@"+d);
+ out=out.replace(/\b([a-z0-9-]{1,63}(?:\s+dot\s+[a-z0-9-]{1,63}){1,10})\b/gi,(m)=>{const parts=m.split(/\s+dot\s+/i);const tld=parts[parts.length-1].toLowerCase();
+   return /^(com|net|org|io|co|info|biz|me|tv|cc|xyz|top|click|site|online|live|app|dev|gov|edu|mil|int|uk|de|fr|ru|cn|su|pw|zip|mov|link|work|party|gq|tk|ml|cf|ga|icu|buzz|rest|fit|surf|cam|monster|quest|best|fun|space)$/.test(tld)?parts.join("."):m;});
+ return out;}
+function defang(v){let o=String(v).replace(/^https/i,"hxxps").replace(/^http/i,"hxxp").replace(/^ftp/i,"fxp").replace(/\./g,"[.]").replace(/@/g,"[@]");
+ if(/^[a-f0-9:]+$/i.test(o)&&o.includes(":"))o=o.replace(/:/g,"[:]");
+ return o;}
+function isPrivateIP(ip){const p=ip.split(".").map(Number);if(p.length!==4)return false;
+ return p[0]===10||p[0]===127||p[0]===0||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===192&&p[1]===168)||(p[0]===169&&p[1]===254)||(p[0]===100&&p[1]>=64&&p[1]<=127)||p[0]>=224;}
+function isPrivateIPv6(v){const x=v.toLowerCase();return x==="::1"||x==="::"||x.startsWith("fe8")||x.startsWith("fe9")||x.startsWith("fea")||x.startsWith("feb")||x.startsWith("fc")||x.startsWith("fd");}
+function entropy(s){const f={};for(const c of s)f[c]=(f[c]||0)+1;let e=0;for(const k in f){const p=f[k]/s.length;e-=p*Math.log2(p);}return e;}
+function hostOf(v,type){try{if(type==="url")return new URL(v).hostname.toLowerCase().replace(/^\[|\]$/g,"");if(type==="email")return v.split("@")[1].toLowerCase();if(type==="domain")return v.toLowerCase();}catch(e){}return "";}
+/* reasons are {pts,en,ar} — transparent & bilingual */
+function riskFor(type,value){
+ let score=20;const reasons=[];
+ const add=(n,en,ar)=>{score+=n;reasons.push({pts:n,en,ar});};
+ const base=(n,en,ar)=>{score=n;reasons.push({pts:n,en:"baseline "+n+" — "+en,ar:"الأساس "+n+" — "+ar});};
+ if(type==="ipv4"){ if(isPrivateIP(value))base(5,"private/reserved IP — internal, usually not blockable","IP خاص/محجوز — داخلي، عادة لا يُحظر");
+   else base(30,"public IP indicator","مؤشر IP عام"); }
+ else if(type==="ipv6"){ if(isPrivateIPv6(value))base(5,"loopback/link-local/private IPv6 — internal","IPv6 محلي/خاص — داخلي");
+   else base(25,"public IPv6 indicator","مؤشر IPv6 عام"); }
+ else if(type==="hash")base(40,"file hash — verify against your EDR/AV before blocking","بصمة ملف — تحقق منها في EDR/AV قبل الحظر");
+ else if(type==="cve"){const y=+value.slice(4,8);base(y>=2023?65:50,"known vulnerability ID ("+y+") — check exposure & patch state","ثغرة معروفة ("+y+") — تحقق من التعرض والتصحيح");}
+ else{
+  base(20,type+" indicator","مؤشر "+type);
+  const host=hostOf(value,type);
+  const isIP=/^\d+\.\d+\.\d+\.\d+$/.test(host)||host.includes(":");
+  const labels=isIP?[]:host.split(".").filter(Boolean);
+  const tld=labels[labels.length-1]||"";
+  const plainLabels=labels.filter(l=>!l.startsWith("xn--"));
+  if(labels.some(l=>l.startsWith("xn--")))add(25,"punycode (IDN) — possible homograph spoofing","punycode (IDN) — احتمال انتحال بصري للحروف");
+  if(RISKY_TLDS.has(tld))add(15,"TLD ."+tld+" is frequently abused in phishing/malware","امتداد النطاق ."+tld+" كثيراً ما يُستغَل في التصيّد والبرمجيات الخبيثة");
+  if(labels.length>=4)add(10,"deep subdomain chain ("+labels.length+" labels)","سلسلة نطاقات فرعية عميقة ("+labels.length+" مستويات)");
+  const core=plainLabels.slice(0,Math.max(0,plainLabels.length-(plainLabels[plainLabels.length-1]===tld?1:0))).join("");
+  const hyphens=(core.match(/-/g)||[]).length,digits=(core.match(/\d/g)||[]).length;
+  if(hyphens>=3)add(10,hyphens+" hyphens in domain name",hyphens+" شرطات في اسم النطاق");
+  if(core.length>=18)add(10,"long domain name ("+core.length+" chars)","اسم نطاق طويل ("+core.length+" حرفاً)");
+  if(digits>=4)add(8,digits+" digits in domain name",digits+" أرقام في اسم النطاق");
+  const vowels=(core.match(/[aeiou]/g)||[]).length;
+  if(core.length>=10&&vowels/core.length<0.18)add(15,"very low vowel ratio — DGA-like name","نسبة حروف علة منخفضة جداً — اسم مولَّد خوارزمياً (DGA) على الأرجح");
+  if(core.length>=12&&entropy(core)>3.6)add(8,"high character entropy ("+entropy(core).toFixed(2)+")","إنتروبيا أحرف عالية ("+entropy(core).toFixed(2)+")");
+  if(type==="email"&&[...DISPOSABLE].some(d=>host===d||host.endsWith("."+d)))add(30,"known disposable-email domain","نطاق بريد مؤقت معروف");
+  if(type==="url"){
+    let u=null;try{u=new URL(value);}catch(e){}
+    if(u){
+      if(/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)){
+        if(isPrivateIP(u.hostname))add(0,"URL host is a private/internal IP","مضيف الرابط IP خاص/داخلي");
+        else add(25,"URL host is a raw public IP address","مضيف الرابط عنوان IP عام خام");}
+      if(u.protocol==="http:")add(8,"plain HTTP (no TLS)","HTTP بدون تشفير TLS");
+      if(u.protocol==="ftp:")add(8,"FTP download channel","قناة تنزيل FTP");
+      if(u.port&&!(u.protocol==="https:"&&u.port==="443")&&!(u.protocol==="http:"&&u.port==="80")&&!(u.protocol==="ftp:"&&u.port==="21"))
+        add(12,"non-standard port "+u.port,"منفذ غير قياسي "+u.port);
+      if(u.username)add(20,"credentials/@ in URL authority — spoofing trick","بيانات اعتماد/@ في الرابط — حيلة انتحال");
+      if(value.length>90)add(10,"very long URL ("+value.length+" chars)","رابط طويل جداً ("+value.length+" حرفاً)");
+      const params=[...u.searchParams.keys()].length;
+      if(params>=4)add(8,params+" query parameters",params+" معاملات استعلام");
+      const words=new Set(["login","verify","secure","update","password","wallet","bank","signin","confirm","account","free","prize","urgent"]);
+      const tokens=new Set((u.pathname+" "+u.search).toLowerCase().split(/[^a-z]+/).filter(Boolean));
+      const hit=[...words].filter(w=>tokens.has(w));
+      if(hit.length)add(Math.min(24,hit.length*8),"lure words in path: "+hit.join(", "),"كلمات إغراء في المسار: "+hit.join(", "));
+      if(/\.(exe|scr|bat|ps1|hta|jar|msi|dmg|apk)([?&#]|$)/i.test(u.pathname+u.search))add(20,"direct executable download","تنزيل مباشر لملف تنفيذي");
+    }
+  }
+ }
+ score=Math.max(0,Math.min(100,Math.round(score)));
+ if(reasons.length===1&&score===20)reasons.push({pts:0,en:"no strong heuristic signals — analyst verdict still required",ar:"لا إشارات استدلالية قوية — حكم المحلّل ما زال مطلوباً"});
+ return {score,reasons};
+}
+function reasonText(r,lang){
+ if(typeof r==="string")return r;
+ const txt=(lang==="ar"?r.ar:r.en)||r.en||"";
+ return (r.pts>0&&!/baseline|الأساس/.test(txt)?"+"+r.pts+" ":"")+txt;
+}
+function extractIOCs(raw){
+ /* cap pathological unbroken tokens (>1024 chars) so regexes stay linear; long URLs keep their first 1024 chars */
+ const text=refang(String(raw||"").slice(0,2000000)).replace(/[^\s]{1025,}/g,m=>m.includes("://")?m.slice(0,1024)+" ":" ".repeat(16));
+ const found=[];let masked=text;
+ const take=(regex,type,validate,normalize)=>{
+   masked=masked.replace(regex,(m)=>{
+     let v=m.trim();
+     v=v.replace(/[),.;\]}>"']+$/,(tail)=>{
+       let t=tail;
+       while(t.endsWith(")")&&(v.split("(").length-1)>=(v.split(")").length-1))t=t.slice(0,-1);
+       return t;});
+     v=(normalize?normalize(v):v);
+     if(validate&&!validate(v))return m;
+     if(v)found.push({type,value:v});
+     return " ".repeat(m.length);
+   });
+ };
+ take(/\b(?:https?|ftp):\/\/[^\s<>"'`]+/gi,"url",v=>{try{const u=new URL(v);const h=u.hostname;
+   return h==="localhost"||h.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.startsWith("[");}catch(e){return false;}},
+   v=>{try{const u=new URL(v);return u.protocol+"//"+(u.username?u.username+(u.password?":"+u.password:"")+"@":"")+u.host+u.pathname+u.search+u.hash;}catch(e){return v;}});
+ take(/\b[a-z0-9._%+-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,8}[a-z]{2,24}\b/gi,"email",
+   v=>!FILE_TLDS.has(v.split(".").pop().toLowerCase()),v=>v.toLowerCase());
+ take(/\bCVE-(?:19|20)\d{2}-\d{4,7}\b/gi,"cve",null,v=>v.toUpperCase());
+ take(/(?<![a-f0-9])[a-f0-9]{128}(?![a-f0-9])|(?<![a-f0-9])[a-f0-9]{64}(?![a-f0-9])|(?<![a-f0-9])[a-f0-9]{40}(?![a-f0-9])|(?<![a-f0-9])[a-f0-9]{32}(?![a-f0-9])/gi,"hash",null,v=>v.toLowerCase());
+ take(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d)(?!\.\d)/g,"ipv4",v=>v.split(".").every(o=>+o<=255&&(o==="0"||!o.startsWith("0")||o.length===1)));
+ take(/(?<![0-9a-fA-F:])(?:(?:[a-f0-9]{1,4}:){1,7}:(?:[a-f0-9]{1,4}(?::[a-f0-9]{1,4})*)?|::(?:[a-f0-9]{1,4}:)*[a-f0-9]{1,4}|(?:[a-f0-9]{1,4}:){7}[a-f0-9]{1,4})(?![0-9a-fA-F:])/gi,"ipv6",
+   v=>{const groups=v.split(":").filter(Boolean).length;
+     if(v.includes("::"))return groups<=7;
+     return v.split(":").length===8;},v=>v.toLowerCase());
+ take(/\b(?:_?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,10}[a-z]{2,24}\b/gi,"domain",v=>{
+   const tld=v.split(".").pop().toLowerCase();
+   if(FILE_TLDS.has(tld))return false;
+   if(/^\d+(\.\d+)+$/.test(v))return false;
+   if(/^\d+$/.test(v.split(".")[0]))return false;
+   return true;},v=>v.toLowerCase().replace(/^www\./,""));
+ return found;
+}
+function hashKind(v){return {32:"MD5",40:"SHA-1",64:"SHA-256",128:"SHA-512"}[v.length]||"hash";}
+function stixPattern(i){
+ const esc=v=>v.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+ if(i.type==="ipv4")return "[ipv4-addr:value = '"+esc(i.value)+"']";
+ if(i.type==="ipv6")return "[ipv6-addr:value = '"+esc(i.value)+"']";
+ if(i.type==="domain")return "[domain-name:value = '"+esc(i.value)+"']";
+ if(i.type==="url")return "[url:value = '"+esc(i.value)+"']";
+ if(i.type==="email")return "[email-addr:value = '"+esc(i.value)+"']";
+ if(i.type==="hash")return "[file:hashes.'"+hashKind(i.value)+"' = '"+esc(i.value)+"']";
+ return null; /* CVE is an SDO in STIX, not a pattern — emitted as vulnerability object */
+}
+/*PURE_END*/
+
+const I18N={
+ar:{title:"استوديو استخبارات التهديدات ومؤشرات الاختراق",subtitle:"استخرج مؤشرات الاختراق (IOCs) من أي تقرير أو سجل أو بريد مشبوه، فكّ تمويهها، قيّم خطورتها بشفافية، تحقق من DNS حياً، وصدّرها بصيغ STIX وقوائم حظر — كل التحليل محلياً في متصفحك.",by:"من إعداد",field:"أمن سيبراني دفاعي",
+sample:"🧪 مثال واقعي",clear:"🗑 مسح الكل",
+kTotal:"مؤشرات فريدة",kTotalH:"بعد إزالة التكرار",kOcc:"إجمالي الظهور",kOccH:"في كل النصوص المدخلة",kMal:"خبيثة مؤكدة",kMalH:"بحكم المحلّل (أنت)",kHigh:"خطورة عالية ≥70",kHighH:"تحتاج إلى مراجعة أولاً (عدا الحميدة)",kDom:"نطاقات + روابط",kDomH:"قابلة لفحص DNS",kIp:"عناوين IP",kIpH:"عامة وداخلية",kHash:"بصمات ملفات",kHashH:"MD5/SHA بأنواعها",kAvg:"متوسط الخطورة",kAvgH:"درجة استدلالية 0–100",
+inputTitle:"إدخال النص / التقرير",inputNote:"الصق تقرير تهديد أو سجل خادم أو نص بريد تصيّد — حتى لو كانت المؤشرات مموهة مثل hxxps://evil[.]com أو user[@]bad[.]net. لا يُرسل أي شيء إلى خادم؛ الاستخراج والحساب محليان بالكامل.",
+extract:"🔍 استخراج المؤشرات",upload:"📂 رفع ملف",append:"إضافة للمؤشرات الحالية",defangView:"عرض مموَّه آمن (defanged)",
+s1t:"الصق أو ارفع",s1:"نصاً أو ملف ‎.txt/.log/.csv/.json‎ فيه مؤشرات، مموهة أو صريحة.",s2t:"استخرج وراجع",s2:"يُفك التمويه وتُحسب درجة خطورة شفافة مع أسبابها لكل مؤشر.",s3t:"احكم بنفسك",s3:"علّم كل مؤشر: خبيث / مشبوه / سليم، وافحص DNS حياً للنطاقات.",s4t:"صدّر وشارك",s4:"CSV أو JSON أو STIX 2.1 أو قائمة حظر جاهزة للجدار الناري.",
+chartsTitle:"لوحة التحليل",riskDist:"توزيع درجات الخطورة الاستدلالية:",
+listTitle:"قائمة المؤشرات",listNote:"درجة الخطورة استدلالية شفافة (ليست سمعة من مصدر خارجي) — الحكم النهائي للمحلّل. قائمة الحظر تشمل فقط ما علّمته «خبيث».",
+searchPh:"ابحث في المؤشرات…",sortRisk:"ترتيب: الخطورة",sortCount:"ترتيب: التكرار",sortValue:"ترتيب: القيمة",dnsBtn:"🌐 فحص DNS حي للنطاقات",
+expDefanged:"⬇ قائمة مموهة",expBlock:"⬇ قائمة حظر (الخبيثة فقط)",copySummary:"📋 نسخ ملخص",
+thType:"النوع",thValue:"المؤشر",thCount:"تكرار",thRisk:"خطورة",thWhy:"لماذا هذه الدرجة؟",thDns:"DNS حي",thVerdict:"حكم المحلّل",
+empty:"لا توجد مؤشرات بعد — الصق نصاً واضغط «استخراج المؤشرات» أو جرّب المثال الواقعي.",
+honestTitle:"حدود صادقة",honest:"هذا الاستوديو لا يدّعي معرفة سمعة أي مؤشر من الإنترنت: الدرجة استدلالية من شكل المؤشر نفسه (نطاق مموه، TLD مُساء استخدامه، كلمات إغراء، IP خام…) وأسبابها معروضة دائماً. فحص DNS الحي يستعلم Cloudflare DNS-over-HTTPS عن سجلات A/AAAA/MX/NS فقط ولا يزور المواقع المشبوهة أبداً. قبل حظر أي شيء في بيئة إنتاج، تحقق من مصدر استخباراتك وسياق الحادثة — خصوصاً أن بعض المؤشرات قد تكون بنية مشتركة (CDN/استضافة).",
+logTitle:"سجل الأحداث",footerNote:"مشروع حقيقي ضمن برنامج 10 مشاريع يومياً",platform:"🌐 منصة المبرمج مرتضى",
+sabSub:"مساعد المشروع — اسألني عن مؤشراتك",sabPh:"اسأل صابونة…",send:"إرسال",
+allTypes:"كل الأنواع",allVerdicts:"كل الأحكام",unknown:"غير محسوم",malicious:"خبيث",suspicious:"مشبوه",benign:"سليم",
+types:{url:"رابط URL",domain:"نطاق",ipv4:"IPv4",ipv6:"IPv6",email:"بريد",hash:"بصمة",cve:"CVE"},
+dnsNone:"—",dnsChecking:"جارٍ الفحص…",dnsOk:"له سجلات DNS",dnsNo:"لا سجلات",dnsErr:"فشل الاستعلام",
+noResults:"لا نتائج مطابقة للفلاتر الحالية.",
+logStart:"جاهز. الصق نصاً لاستخراج المؤشرات محلياً.",logExtract:(n,u)=>`الاستخراج: عدد الظهورات ${n} — مؤشرات فريدة محدّثة: ${u}.`,logNone:"لم يُعثر على مؤشرات صالحة في هذا الإدخال.",logClear:"مُسحت كل المؤشرات.",logDns:(n)=>`بدأ فحص DNS مباشرةً — عدد المضيفين: ${n} (Cloudflare DoH).`,logDnsDone:(ok,tot)=>`اكتمل فحص DNS: ${ok} من ${tot} لديها سجلات.`,logExp:(k,n)=>`تم تصدير ${k} — عدد المؤشرات: ${n}.`,logCopy:"نُسخ الملخص إلى الحافظة.",logFile:(n)=>`قُرئ الملف ${n} محلياً.`,
+alertNoMal:"لا توجد مؤشرات موسومة بـ«خبيث» بعد — وسِّم المؤكدة أولاً حتى لا تحظر شيئاً بالخطأ.",alertNoResults:"لا توجد مؤشرات مطابقة للفلاتر الحالية — لم يُصدَّر شيء.",dnsNoHosts:"لا توجد نطاقات لفحص DNS (المؤشرات الحالية IP/بصمات/CVE فقط).",rowsShown:(n,tot)=>`يُعرض ${n} من ${tot} — ضيّق الفلاتر لرؤية الباقي.`,logVerdict:(v,val)=>`حكم المحلّل: ${v} ← ${val}`,copyFail:"تعذّر النسخ إلى الحافظة في هذا المتصفح.",
+alertEmpty:"لا مؤشرات للتصدير بعد.",copied:"تم النسخ ✓"},
+en:{title:"Threat Intel IOC Studio",subtitle:"Extract Indicators of Compromise from any report, log or suspicious email, refang them, score risk transparently, resolve DNS live, and export STIX or blocklists — all analysis runs locally in your browser.",by:"By",field:"Defensive Cybersecurity",
+sample:"🧪 Realistic sample",clear:"🗑 Clear all",
+kTotal:"Unique IOCs",kTotalH:"after de-duplication",kOcc:"Total sightings",kOccH:"across all inputs",kMal:"Confirmed malicious",kMalH:"by analyst verdict (you)",kHigh:"High risk ≥70",kHighH:"review first (excl. benign)",kDom:"Domains + URLs",kDomH:"DNS-checkable",kIp:"IP addresses",kIpH:"public & internal",kHash:"File hashes",kHashH:"MD5/SHA family",kAvg:"Average risk",kAvgH:"heuristic score 0–100",
+inputTitle:"Input text / report",inputNote:"Paste a threat report, server log or phishing email — even with defanged indicators like hxxps://evil[.]com or user[@]bad[.]net. Nothing is sent to a server; extraction and scoring are fully local.",
+extract:"🔍 Extract IOCs",upload:"📂 Upload file",append:"Append to current IOCs",defangView:"Safe defanged display",
+s1t:"Paste or upload",s1:"Text or a .txt/.log/.csv/.json file with defanged or plain indicators.",s2t:"Extract & review",s2:"Defanging is undone and a transparent risk score with reasons is computed per IOC.",s3t:"You decide",s3:"Mark each IOC malicious / suspicious / benign and run live DNS checks.",s4t:"Export & share",s4:"CSV, JSON, STIX 2.1 or a firewall-ready blocklist.",
+chartsTitle:"Analysis dashboard",riskDist:"Heuristic risk distribution:",
+listTitle:"Indicator list",listNote:"The risk score is a transparent heuristic (not external reputation) — the final verdict is the analyst's. The blocklist includes only IOCs you marked malicious.",
+searchPh:"Search indicators…",sortRisk:"Sort: risk",sortCount:"Sort: sightings",sortValue:"Sort: value",dnsBtn:"🌐 Live DNS check (domains)",
+expDefanged:"⬇ Defanged list",expBlock:"⬇ Blocklist (malicious only)",copySummary:"📋 Copy summary",
+thType:"Type",thValue:"Indicator",thCount:"Seen",thRisk:"Risk",thWhy:"Why this score?",thDns:"Live DNS",thVerdict:"Analyst verdict",
+empty:"No IOCs yet — paste text and press “Extract IOCs”, or try the realistic sample.",
+honestTitle:"Honest limits",honest:"This studio does not claim to know any indicator's internet reputation: the score is a heuristic from the indicator's own shape (punycode, abused TLD, lure words, raw-IP host…) and its reasons are always shown. Live DNS queries Cloudflare DNS-over-HTTPS for A/AAAA/MX/NS records only and never visits suspicious sites. Before blocking anything in production, verify against your intel source and incident context — some indicators may be shared infrastructure (CDN/hosting).",
+logTitle:"Event log",footerNote:"A real project in the 10-projects-a-day program",platform:"🌐 Mortada Platform",
+sabSub:"Project assistant — ask about your IOCs",sabPh:"Ask Sabouna…",send:"Send",
+allTypes:"All types",allVerdicts:"All verdicts",unknown:"Undecided",malicious:"Malicious",suspicious:"Suspicious",benign:"Benign",
+types:{url:"URL",domain:"Domain",ipv4:"IPv4",ipv6:"IPv6",email:"Email",hash:"Hash",cve:"CVE"},
+dnsNone:"—",dnsChecking:"Checking…",dnsOk:"Resolves",dnsNo:"No records",dnsErr:"Query failed",
+noResults:"No indicators match the current filters.",
+logStart:"Ready. Paste text to extract IOCs locally.",logExtract:(n,u)=>`Extracted ${n} sightings → ${u} unique IOCs added/updated.`,logNone:"No valid indicators found in this input.",logClear:"All indicators cleared.",logDns:(n)=>`Live DNS check started for ${n} hosts via Cloudflare DoH.`,logDnsDone:(ok,tot)=>`DNS check done: ${ok} of ${tot} have records.`,logExp:(k,n)=>`Exported ${k} with ${n} indicators.`,logCopy:"Summary copied to clipboard.",logFile:(n)=>`File ${n} read locally.`,
+alertNoMal:"No IOCs marked malicious yet — mark confirmed ones first so you never block by mistake.",alertNoResults:"No indicators match the current filters — nothing was exported.",dnsNoHosts:"No hosts to DNS-check (current IOCs are IPs/hashes/CVEs only).",rowsShown:(n,tot)=>`Showing ${n} of ${tot} — narrow the filters to see the rest.`,logVerdict:(v,val)=>`Analyst verdict: ${v} → ${val}`,copyFail:"Clipboard copy failed in this browser.",
+alertEmpty:"No indicators to export yet.",copied:"Copied ✓"}
+};
+let lang="ar";try{lang=localStorage.getItem("ioc-lang")||"ar";}catch(e){}
+if(lang!=="ar"&&lang!=="en")lang="ar";
+let iocs=new Map(); let events=[];
+const IOC_TYPES=["url","domain","ipv4","ipv6","email","hash","cve"];
+const keyOf=i=>i.type+":"+(i.type==="url"?i.value:i.value.toLowerCase());
+try{const saved=JSON.parse(localStorage.getItem("ioc-studio")||"[]");
+ (Array.isArray(saved)?saved:[]).forEach(raw=>{
+  if(!raw||!IOC_TYPES.includes(raw.type)||typeof raw.value!=="string"||!raw.value)return;
+  const i={type:raw.type,value:raw.value.slice(0,2048),
+   count:Math.max(1,Math.min(1e6,Number(raw.count)||1)),
+   risk:Math.max(0,Math.min(100,Math.round(Number(raw.risk)||0))),
+   reasons:Array.isArray(raw.reasons)?raw.reasons.filter(r=>typeof r==="string"||(r&&typeof r.en==="string")).slice(0,30):[],
+   verdict:["unknown","malicious","suspicious","benign"].includes(raw.verdict)?raw.verdict:"unknown",
+   dns:(raw.dns&&["ok","no","err"].includes(raw.dns.state))?{state:raw.dns.state,answers:Array.isArray(raw.dns.answers)?raw.dns.answers.map(String).slice(0,8):[]}:null,
+   firstSeen:typeof raw.firstSeen==="string"?raw.firstSeen:null};
+  iocs.set(keyOf(i),i);});}catch(e){}
+const $=id=>document.getElementById(id);
+const t=()=>I18N[lang];
+function save(){try{const clean=[...iocs.values()].map(i=>({...i,dns:(i.dns&&i.dns.state!=="checking")?i.dns:null}));
+ localStorage.setItem("ioc-studio",JSON.stringify(clean));}catch(e){}}
+function dnsLabel(dns){const L=t();if(!dns)return "";
+ if(dns.state==="checking")return L.dnsChecking;
+ if(dns.state==="err")return L.dnsErr;
+ if(dns.state==="ok")return L.dnsOk+": "+(dns.answers||[]).join(" ");
+ return L.dnsNo;}
+function uuid(){try{return crypto.randomUUID();}catch(e){
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);});}}
+function log(msg){events.unshift({time:new Date(),msg});if(events.length>60)events.pop();renderLog();}
+function renderLog(){$("log").innerHTML=events.map(e=>`<div><b>${e.time.toLocaleTimeString(lang==="ar"?"ar-IQ-u-nu-latn":"en-GB")}</b> — ${escapeHtml(e.msg)}</div>`).join("")||"—";}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function stats(){const a=[...iocs.values()];return{
+ total:a.length,occ:a.reduce((s,i)=>s+i.count,0),
+ mal:a.filter(i=>i.verdict==="malicious").length,
+ high:a.filter(i=>i.risk>=70&&i.verdict!=="benign").length,
+ dom:a.filter(i=>["domain","url"].includes(i.type)).length,
+ ip:a.filter(i=>["ipv4","ipv6"].includes(i.type)).length,
+ hash:a.filter(i=>i.type==="hash").length,
+ avg:a.length?Math.round(a.reduce((s,i)=>s+i.risk,0)/a.length):0};}
+function renderKPIs(){const s=stats(),L=t();
+ const cards=[["🎯",s.total,L.kTotal,L.kTotalH],["👁️",s.occ,L.kOcc,L.kOccH],["⛔",s.mal,L.kMal,L.kMalH],["🔥",s.high,L.kHigh,L.kHighH],
+ ["🌐",s.dom,L.kDom,L.kDomH],["📍",s.ip,L.kIp,L.kIpH],["🧬",s.hash,L.kHash,L.kHashH],["📊",s.avg,L.kAvg,L.kAvgH]];
+ $("kpis").innerHTML=cards.map((c,i)=>`<div class="card kpi" style="animation-delay:${i*60}ms"><span class="ic">${c[0]}</span><div class="num">${c[1]}</div><div class="lbl">${c[2]}</div><div class="hint">${c[3]}</div></div>`).join("");}
+function renderCharts(){const a=[...iocs.values()],L=t();
+ const byType={};a.forEach(i=>byType[i.type]=(byType[i.type]||0)+1);
+ const max=Math.max(1,...Object.values(byType));
+ $("typeBars").innerHTML=Object.keys(L.types).filter(k=>byType[k]).map(k=>
+  `<div class="bar-row"><span>${L.types[k]}</span><div class="bar-track"><div class="bar-fill" style="width:${byType[k]/max*100}%"></div></div><b>${byType[k]}</b></div>`).join("")
+  ||`<p class="note">${L.empty}</p>`;
+ const mal=a.filter(i=>i.verdict==="malicious").length,sus=a.filter(i=>i.verdict==="suspicious").length,
+       ben=a.filter(i=>i.verdict==="benign").length,unk=a.length-mal-sus-ben;
+ const pct=n=>a.length?n/a.length*100:0;let acc=0;const seg=(n,color)=>{const from=acc;acc+=pct(n);return `${color} ${from}% ${acc}%`;};
+ $("donut").style.background=a.length?`conic-gradient(${seg(mal,"#ff3b57")},${seg(sus,"#fbbf24")},${seg(ben,"#34d399")},${seg(unk,"rgba(148,197,255,.35)")})`:"rgba(148,197,255,.18)";
+ $("donutIn").textContent=a.length;
+ $("legend").innerHTML=
+  `<div><span class="sw" style="background:#ff3b57"></span>${L.malicious}: <b>${mal}</b></div>
+   <div><span class="sw" style="background:#fbbf24"></span>${L.suspicious}: <b>${sus}</b></div>
+   <div><span class="sw" style="background:#34d399"></span>${L.benign}: <b>${ben}</b></div>
+   <div><span class="sw" style="background:rgba(148,197,255,.5)"></span>${L.unknown}: <b>${unk}</b></div>`;
+ const buckets=[[0,29,"0–29","#34d399"],[30,49,"30–49","#22d3ee"],[50,69,"50–69","#fbbf24"],[70,100,"70–100","#ff3b57"]];
+ $("riskNote").textContent=L.riskDist;
+ $("riskBars").innerHTML=buckets.map(b=>{const n=a.filter(i=>i.risk>=b[0]&&i.risk<=b[1]).length;
+  return `<div class="bar-row"><span>${b[2]}</span><div class="bar-track"><div class="bar-fill" style="width:${a.length?n/a.length*100:0}%;background:${b[3]}"></div></div><b>${n}</b></div>`;}).join("");}
+function filtered(){const q=$("search").value.trim().toLowerCase(),tf=$("typeFilter").value,vf=$("verdictFilter").value;
+ let a=[...iocs.values()].filter(i=>(!tf||i.type===tf)&&(!vf||i.verdict===vf)&&(!q||i.value.toLowerCase().includes(q)||defang(i.value).toLowerCase().includes(q)));
+ const s=$("sortSel").value;
+ a.sort((x,y)=>s==="count"?y.count-x.count||y.risk-x.risk:s==="value"?x.value.localeCompare(y.value):y.risk-x.risk||y.count-x.count);
+ return a;}
+function riskColor(r){return r>=70?"#ff3b57":r>=50?"#fbbf24":r>=30?"#22d3ee":"#34d399";}
+function renderTable(){const L=t(),all=filtered(),a=all.slice(0,500),def=$("defangChk").checked;
+ $("empty").style.display=iocs.size?"none":"block";
+ $("tbody").innerHTML=(a.map(i=>{
+  const key=escapeHtml(keyOf(i));
+  const shown=def?defang(i.value):i.value;
+  const sub=i.type==="hash"?` <span class="pill">${hashKind(i.value)}</span>`:(i.type==="ipv4"&&isPrivateIP(i.value)?` <span class="pill ben">${lang==="ar"?"داخلي":"internal"}</span>`:"");
+  const dns=i.dns?`<span class="pill ${i.dns.state==="ok"?"sus":i.dns.state==="err"?"mal":""}">${escapeHtml(dnsLabel(i.dns))}</span>`:`<span class="note">${L.dnsNone}</span>`;
+  return `<tr><td><span class="pill">${L.types[i.type]}</span></td>
+   <td class="mono">${escapeHtml(shown)}${sub}</td><td><b>${i.count}</b></td>
+   <td><b style="color:${riskColor(i.risk)}">${i.risk}</b><div class="riskbar"><i style="width:${i.risk}%;background:${riskColor(i.risk)}"></i></div></td>
+   <td class="reasons">${i.reasons.map(r=>escapeHtml(reasonText(r,lang))).join(lang==="ar"?"؛ ":"; ")}</td><td>${dns}</td>
+   <td><select class="verdict" data-key="${key}" aria-label="${escapeHtml(L.thVerdict)}: ${escapeHtml(defang(i.value))}">
+     ${["unknown","malicious","suspicious","benign"].map(v=>`<option value="${v}" ${i.verdict===v?"selected":""}>${L[v]}</option>`).join("")}
+   </select></td></tr>`;}).join("")
+  ||(iocs.size?`<tr><td colspan="7" class="empty">${L.noResults}</td></tr>`:""))
+  +(all.length>a.length?`<tr><td colspan="7" class="empty">${escapeHtml(L.rowsShown(a.length,all.length))}</td></tr>`:"");}
+function renderFilters(){const L=t(),tf=$("typeFilter"),vf=$("verdictFilter"),tv=tf.value,vv=vf.value;
+ tf.innerHTML=`<option value="">${L.allTypes}</option>`+Object.keys(L.types).map(k=>`<option value="${k}">${L.types[k]}</option>`).join("");
+ vf.innerHTML=`<option value="">${L.allVerdicts}</option>`+["unknown","malicious","suspicious","benign"].map(v=>`<option value="${v}">${L[v]}</option>`).join("");
+ tf.value=tv;vf.value=vv;}
+function renderAll(saveIt=true){renderKPIs();renderCharts();renderTable();if(saveIt)save();}
+function applyLang(){const L=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=L.title+" | "+(lang==="ar"?"Threat Intel IOC Studio":"استوديو استخبارات التهديدات")+" — المبرمج مرتضى";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(typeof L[k]==="string")el.textContent=L[k];});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=L[el.dataset.i18nPh]||"";});
+ $("langBtn").textContent=lang==="ar"?"🌐 English":"🌐 العربية";
+ renderFilters();renderAll(false);renderLog();renderQuick();}
+function doExtract(){const raw=$("input").value;if(!raw.trim())return;
+ if(!$("appendChk").checked&&iocs.size){/* keep verdicts for same IOCs, replace set */}
+ const found=extractIOCs(raw);
+ if(!found.length){if(!$("appendChk").checked){iocs.clear();renderAll();}log(t().logNone);return;}
+ const keepVerdicts=new Map([...iocs.values()].map(i=>[keyOf(i),i]));
+ if(!$("appendChk").checked)iocs.clear();
+ let touched=new Set();
+ for(const f of found){const key=keyOf(f);touched.add(key);
+   const ex=iocs.get(key);
+   if(ex){ex.count++;}
+   else{const r=riskFor(f.type,f.value);const old=keepVerdicts.get(key);
+     iocs.set(key,{type:f.type,value:f.value,count:1,risk:r.score,reasons:r.reasons,
+       verdict:old?old.verdict:"unknown",dns:(old&&old.dns&&old.dns.state!=="checking")?old.dns:null,firstSeen:new Date().toISOString()});}}
+ renderAll();log(t().logExtract(found.length,touched.size));}
+const SAMPLE=`[SAMPLE — بيانات تجريبية للتجربة] Incident report — phishing wave, 2026-12-18
+Users received mail from billing[@]secure-verify-account[.]top and support@xn--paypa1-secure.example.com
+Landing page: hxxps://185.220.101.4:8443/login/verify?account=update&password=confirm
+Mirror: hxxp://cdn-update-free[.]xyz/download/update.exe
+C2 domain seen in proxy logs: telemetry-sync-4821[.]click (also telemetry-sync-4821[.]click again)
+Attachment SHA-256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+Dropper MD5: 44d88612fea8a8f36de82e1278abb02f
+Exploited: CVE-2024-3094 on the build server. Internal scanner 192.168.1.50 is our own Nessus host.
+Benign reference: https://www.cisa.gov/known-exploited-vulnerabilities-catalog and contact soc@example.org`;
+async function dnsCheck(){const L=t();const hosts=new Map();
+ for(const i of iocs.values()){const h=hostOf(i.value,i.type);
+   if(h&&h!=="localhost"&&!/^\d+\.\d+\.\d+\.\d+$/.test(h)&&!h.includes(":")){if(!hosts.has(h))hosts.set(h,[]);hosts.get(h).push(i);}}
+ if(!hosts.size){log(L.dnsNoHosts);return;}
+ log(L.logDns(hosts.size));$("dnsBtn").disabled=true;
+ let ok=0;const entries=[...hosts.entries()];
+ async function checkHost([host,list]){
+   list.forEach(i=>i.dns={state:"checking",answers:[]});
+   const answers=[];let failures=0,servfail=false;
+   for(const ty of ["A","AAAA","MX","NS"]){
+     try{
+       const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),7000);
+       const r=await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(host)+"&type="+ty,
+         {headers:{accept:"application/dns-json"},signal:ctrl.signal});
+       if(!r.ok)throw new Error(r.status);
+       const j=await r.json();clearTimeout(to);
+       if(j.Status===2||j.Status===5)servfail=true;
+       const n=(j.Answer||[]).filter(a=>!(ty==="MX"&&/^0\s+\.$/.test(String(a.data||"").trim()))).length;
+       if(n)answers.push(ty+"×"+n);
+     }catch(e){failures++;}
+   }
+   const state=answers.length?"ok":(failures===4||servfail)?"err":"no";
+   if(answers.length)ok++;
+   list.forEach(i=>{if(iocs.get(keyOf(i))===i)i.dns={state,answers};});
+ }
+ for(let k=0;k<entries.length;k+=6){
+   await Promise.all(entries.slice(k,k+6).map(checkHost));
+   renderTable();
+ }
+ $("dnsBtn").disabled=false;save();log(L.logDnsDone(ok,hosts.size));}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function csvCell(v){return `"${String(v).replace(/"/g,'""')}"`;}
+function doExport(kind){const L=t(),a=filtered();
+ if(!iocs.size){alert(L.alertEmpty);return;}
+ if(kind!=="blocklist"&&!a.length){alert(L.alertNoResults);return;}
+ if(kind==="blocklist"){
+   const mal=[...iocs.values()].filter(i=>i.verdict==="malicious");
+   if(!mal.length){alert(L.alertNoMal);return;}
+   const lines=[...new Set(mal.filter(i=>["domain","ipv4","ipv6","url","email"].includes(i.type))
+     .map(i=>i.type==="url"?hostOf(i.value,"url"):i.type==="email"?hostOf(i.value,"email"):i.value)
+     .filter(v=>v&&!(/^\d+\.\d+\.\d+\.\d+$/.test(v)&&isPrivateIP(v))))].sort();
+   if(!lines.length){alert(L.alertNoMal);return;}
+   download("blocklist.txt","# Blocklist — Threat Intel IOC Studio / Programmer Mortada\n# WARNING: live (non-defanged) indicators for firewall use — do not share as a safe list.\n# "+new Date().toISOString()+"\n"+lines.join("\n")+"\n");
+   log(L.logExp("blocklist",lines.length));return;}
+ if(kind==="csv"){const rows=[["type","value","defanged","sightings","risk","verdict","reasons","dns"].join(",")];
+   a.forEach(i=>rows.push([i.type,i.value,defang(i.value),i.count,i.risk,i.verdict,i.reasons.map(r=>reasonText(r,"en")).join("; "),i.dns?dnsLabel(i.dns):""].map(csvCell).join(",")));
+   download("iocs.csv","\ufeff"+rows.join("\r\n"),"text/csv;charset=utf-8");}
+ else if(kind==="json"){download("iocs.json",JSON.stringify({generated:new Date().toISOString(),by:"Programmer Mortada / المبرمج مرتضى",iocs:a},null,2),"application/json");}
+ else if(kind==="defanged"){download("iocs-defanged.txt",a.map(i=>defang(i.value)).join("\n")+"\n");}
+ else if(kind==="stix"){
+   const now=new Date().toISOString();const objs=[];
+   for(const i of a){
+     const desc="Heuristic risk "+i.risk+"/100. "+i.reasons.map(r=>reasonText(r,"en")).join("; ");
+     if(i.type==="cve"){objs.push({type:"vulnerability",spec_version:"2.1",id:"vulnerability--"+uuid(),
+       created:now,modified:now,name:i.value,description:desc,
+       external_references:[{source_name:"cve",external_id:i.value}]});}
+     else objs.push({type:"indicator",spec_version:"2.1",id:"indicator--"+uuid(),created:now,modified:now,
+       name:i.type+": "+i.value,pattern:stixPattern(i),pattern_type:"stix",valid_from:now,
+       labels:[i.verdict],confidence:i.verdict==="malicious"?90:i.verdict==="suspicious"?60:i.verdict==="benign"?10:40,
+       description:desc});
+   }
+   download("iocs-stix21.json",JSON.stringify({type:"bundle",id:"bundle--"+uuid(),objects:objs},null,2),"application/json");}
+ log(L.logExp(kind.toUpperCase(),a.length));}
+function summaryText(){const s=stats(),L=t();const top=[...iocs.values()].sort((a,b)=>b.risk-a.risk).slice(0,5);
+ return `${L.title} — المبرمج مرتضى / Programmer Mortada\n${L.kTotal}: ${s.total} · ${L.kOcc}: ${s.occ} · ${L.malicious}: ${s.mal} · ${L.kHigh}: ${s.high} · ${L.kAvg}: ${s.avg}\n`+
+  top.map(i=>`- [${i.risk}] ${L.types[i.type]} ${defang(i.value)} (${L[i.verdict]})`).join("\n");}
+
+/* events */
+$("extractBtn").addEventListener("click",doExtract);
+$("sampleBtn").addEventListener("click",()=>{$("input").value=SAMPLE;$("appendChk").checked=false;doExtract();
+ document.querySelector(".tbl-wrap").scrollIntoView({behavior:"smooth",block:"center"});});
+$("clearBtn").addEventListener("click",()=>{iocs.clear();$("input").value="";
+ $("search").value="";$("typeFilter").value="";$("verdictFilter").value="";renderAll();log(t().logClear);});
+$("tbody").addEventListener("change",e=>{const sel=e.target.closest("select.verdict");if(!sel)return;
+ const i=iocs.get(sel.dataset.key);if(i){i.verdict=sel.value;save();renderAll(false);
+ log(t().logVerdict(defang(i.value),t()[i.verdict]));}});
+$("fileIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+ try{$("input").value=await f.text();log(t().logFile(f.name));doExtract();}
+ catch(err){log(t().copyFail);}e.target.value="";});
+let searchTimer=null;
+$("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderTable,150);});
+["typeFilter","verdictFilter","sortSel","defangChk"].forEach(id=>$(id).addEventListener("input",renderTable));
+$("dnsBtn").addEventListener("click",dnsCheck);
+$("fileLabel").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileIn").click();}});
+document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>doExport(b.dataset.exp)));
+$("copyBtn").addEventListener("click",async()=>{if(!iocs.size){alert(t().alertEmpty);return;}
+ try{await navigator.clipboard.writeText(summaryText());$("copyBtn").textContent=t().copied;
+ setTimeout(()=>$("copyBtn").textContent=t().copySummary,1800);log(t().logCopy);}
+ catch(e){log(t().copyFail);alert(t().copyFail);}});
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("ioc-lang",lang);}catch(e){}applyLang();});
+
+/* Sabouna assistant */
+const sabHistory=[];
+function sabAdd(text,cls){const d=document.createElement("div");d.className="msg "+(cls||"bot");d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function localAnswer(q){const s=stats(),L=t(),low=" "+q.toLowerCase().trim()+" ";
+ const has=(...ws)=>ws.some(w=>/^[a-z ]+$/.test(w)?new RegExp("(^|[^a-z])"+w+"([^a-z]|$)").test(low):low.includes(w));
+ const hasArWord=w=>new RegExp("(^|\\s)"+w+"(\\s|؟|\\?|$)").test(low);
+ if(has("من صنع","من طور","who made","who built","developer","المطور"))return lang==="ar"?"أنا صابونة AI، صنّعني وطوّرني المبرمج مرتضى 🔴":"I'm Sabouna AI, made and developed by Programmer Mortada 🔴";
+ if(has("اسمك","من انت","من أنت","your name","who are you"))return lang==="ar"?"أنا صابونة AI، مساعدك داخل هذا المشروع 🔴":"I'm Sabouna AI, your assistant inside this project 🔴";
+ if(has("أخطر","اخطر","riskiest","highest")||hasArWord("top"))
+   {const top=[...iocs.values()].sort((a,b)=>b.risk-a.risk).slice(0,3);
+    if(!top.length)return lang==="ar"?"لا مؤشرات بعد — الصق نصاً واستخرج أولاً.":"No IOCs yet — paste text and extract first.";
+    return (lang==="ar"?"أخطر مؤشراتك الحالية:\n":"Your riskiest current IOCs:\n")+top.map(i=>`• [${i.risk}] ${defang(i.value)} — ${i.reasons.length?reasonText(i.reasons[i.reasons.length-1],lang):""}`).join("\n");}
+ if(hasArWord("كم")||has("عدد","how many","total","count","ملخص","summary"))return summaryText();
+ if(has("خبيث","malicious","حظر","block"))
+   return lang==="ar"?`عدد المؤشرات الموسومة بـ«خبيث»: ${s.mal}. قائمة الحظر تشمل هذه فقط — وسِّم المؤكدة منها في عمود «حكم المحلّل» ثم اضغط «قائمة حظر». لا تحظر مؤشراً لمجرد درجته الاستدلالية.`
+                     :`You have ${s.mal} IOCs marked malicious. The blocklist includes only those — mark confirmed ones in the verdict column, then press Blocklist. Never block on heuristic score alone.`;
+ if(has("dns","نطاق","resolve"))
+   return lang==="ar"?"اضغط «فحص DNS مباشرةً للنطاقات» فيستعلم المشروع من Cloudflare DNS-over-HTTPS عن سجلات A/AAAA/MX/NS لكل نطاق — دون زيارة أي موقع مشبوه. «له سجلات DNS» يعني أن النطاق حي الآن."
+                     :"Press “Live DNS check” and the project queries Cloudflare DNS-over-HTTPS for A/AAAA/MX/NS records per host — without visiting any suspicious site. “Resolves” means the host has live records now.";
+ if(has("stix","تصدير","export","csv","json"))
+   return lang==="ar"?"التصدير من أزرار فوق الجدول: CSV للجداول، JSON للأنظمة، STIX 2.1 لمنصات استخبارات التهديدات (MISP/OpenCTI)، قائمة مموهة للمشاركة الآمنة، وقائمة حظر للجدار الناري (الخبيث المؤكد فقط)."
+                     :"Export buttons sit above the table: CSV for spreadsheets, JSON for systems, STIX 2.1 for threat-intel platforms (MISP/OpenCTI), a defanged list for safe sharing, and a firewall blocklist (confirmed malicious only).";
+ if(has("درجة","خطورة","score","risk","لماذا","why"))
+   return lang==="ar"?"الدرجة استدلالية شفافة من شكل المؤشر: punycode ‏(+25)، امتداد نطاق كثيراً ما يُستغَل ‏(+15)، كلمات إغراء في الرابط، IP خام كمضيف، اسم مولَّد خوارزمياً (DGA)… وكل الأسباب مع نقاطها معروضة في عمود «لماذا». هي ليست سمعة خارجية — حكمك هو النهائي."
+                     :"The score is a transparent heuristic from the indicator's shape: punycode (+25), abused TLD (+15), lure words, raw-IP host, DGA-like name… every reason is shown in the Why column. It is not external reputation — your verdict is final.";
+ if(has("استخرج","extract","كيف","how","استخدم","مموه","defang","refang")||hasArWord("use"))
+   return lang==="ar"?"الصق أي تقرير أو سجل — حتى بمؤشرات مموهة مثل hxxps://evil[.]com — واضغط «استخراج المؤشرات». سأفك التمويه، أزيل التكرار، وأحسب الخطورة. جرّب زر «مثال واقعي» لترى النتيجة فوراً."
+                     :"Paste any report or log — even defanged like hxxps://evil[.]com — and press Extract IOCs. I'll refang, de-duplicate and score everything. Try the realistic sample to see it instantly.";
+ if(has("هذا المشروع","ما هذا","what is this","about"))
+   return lang==="ar"?"هذا استوديو استخبارات التهديدات من المبرمج مرتضى: يستخرج مؤشرات الاختراق من النصوص والسجلات محلياً، يقيّمها بشفافية، يفحص DNS حياً، ويصدّر STIX وقوائم حظر — أداة مراكز SOC الأمريكية/الأوروبية، بالعربية والإنجليزية."
+                     :"This is Programmer Mortada's Threat Intel IOC Studio: it extracts IOCs from text and logs locally, scores them transparently, checks live DNS, and exports STIX and blocklists — a US/EU SOC tool, in Arabic and English.";
+ return null;}
+async function sabAsk(q){if(!q.trim())return;sabAdd(q,"me");
+ const priorHistory=sabHistory.slice(-10);
+ const local=localAnswer(q);
+ if(local){sabAdd(local);sabHistory.push({role:"user",content:q},{role:"assistant",content:local});return;}
+ const think=sabAdd("","bot think");think.innerHTML="<i></i><i></i><i></i>";
+ try{
+   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+   const r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",
+     headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+     body:JSON.stringify({message:q,project:"threat-intel-ioc-studio",lang,history:priorHistory})});
+   clearTimeout(to);const j=await r.json().catch(()=>({}));
+   think.remove();
+   if(r.ok&&j.reply){sabAdd(j.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:j.reply});}
+   else sabAdd(j.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة حالياً — لكن أسئلة المشروع ومؤشراتك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now — but project and IOC questions I answer locally, instantly."));
+ }catch(e){think.remove();
+   sabAdd(lang==="ar"?"عذراً، تعذّر الوصول لخدمة صابونة العامة حالياً — أسئلة المشروع ومؤشراتك تعمل محلياً.":"Sorry, Sabouna's general service can't be reached right now — project and IOC questions still work locally.");}}
+function renderQuick(){const qs=lang==="ar"?["ما هذا المشروع؟","ما أخطر مؤشراتي؟","كيف تُحسب درجة الخطورة؟","كيف أصدّر STIX؟"]:["What is this project?","What are my riskiest IOCs?","How is risk scored?","How do I export STIX?"];
+ $("quick").innerHTML="";qs.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+  b.addEventListener("click",()=>sabAsk(q));$("quick").appendChild(b);});}
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel");p.classList.toggle("open");
+ $("sabBtn").setAttribute("aria-expanded",p.classList.contains("open"));
+ if(p.classList.contains("open"))$("sabText").focus();
+ if(p.classList.contains("open")&&!$("sabMsgs").children.length)
+  sabAdd(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن مؤشراتك الحالية أو طريقة استخدام الاستوديو.":"Hi! I'm Sabouna AI 🔴 Ask me about your current IOCs or how to use the studio.");});
+$("sabClose").addEventListener("click",()=>{$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))$("sabClose").click();});
+$("sabSend").addEventListener("click",()=>{const v=$("sabText").value;$("sabText").value="";sabAsk(v);});
+$("sabText").addEventListener("keydown",e=>{if(e.key==="Enter")$("sabSend").click();});
+/* eyes follow pointer/touch */
+function moveEyes(x,y){const r=$("sabBtn").getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(3.4,d/28);
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`);}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+
+applyLang();log(t().logStart);
+window.IOCStudio={extractIOCs,refang,defang,riskFor,stixPattern};
+</script>
+</body>
+</html>
