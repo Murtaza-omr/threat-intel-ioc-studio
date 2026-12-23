@@ -1,6 +1,6 @@
 # استوديو استخبارات التهديدات ومؤشرات الاختراق | Threat Intel IOC Studio
 
-🛡️ **المبرمج مرتضى / Programmer Mortada** — أمن سيبراني دفاعي | Defensive Cybersecurity
+🛡️ **المطور مرتضى / Developer Mortada** — أمن سيبراني دفاعي | Defensive Cybersecurity
 
 **المعاينة الحية | Live preview:** https://murtaza-omr.github.io/threat-intel-ioc-studio/
 **المستودع | Repository:** https://github.com/Murtaza-omr/threat-intel-ioc-studio
@@ -53,4 +53,4 @@ The score is a heuristic from the indicator's own shape, not external reputation
 - 📷 Instagram: [@hd34](https://instagram.com/hd34)
 - 📞 Phone / WhatsApp: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
